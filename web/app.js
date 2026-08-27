@@ -3,6 +3,7 @@ const state = {
   email: sessionStorage.getItem("zexpense_email") || "",
   authMode: "login",
   transactions: [],
+  transactionPage: 1,
   categories: [],
   imports: [],
   importTimer: null
@@ -101,8 +102,14 @@ function categoryName(id) {
 
 function renderTransactions() {
   const body = $("#transactions-body");
+  const pageSize = 10;
+  const pageCount = Math.max(1, Math.ceil(state.transactions.length / pageSize));
+  state.transactionPage = Math.min(state.transactionPage, pageCount);
+  const start = (state.transactionPage - 1) * pageSize;
+  // ponytail: client-side paging is enough for a personal ledger; use API cursors when payload size becomes measurable.
+  const visibleTransactions = state.transactions.slice(start, start + pageSize);
   $("#transactions-empty").hidden = state.transactions.length > 0;
-  body.innerHTML = state.transactions.map(transaction => {
+  body.innerHTML = visibleTransactions.map(transaction => {
     const sign = transaction.kind === "income" ? "+" : "−";
     return `<tr>
       <td><strong>${escapeHTML(transaction.description || "Untitled transaction")}</strong></td>
@@ -113,6 +120,10 @@ function renderTransactions() {
       <td><div class="table-actions"><button class="mini-button" type="button" data-edit-transaction="${transaction.id}">Edit</button><button class="mini-button danger" type="button" data-delete-transaction="${transaction.id}">Delete</button></div></td>
     </tr>`;
   }).join("");
+  $("#transactions-pagination").hidden = state.transactions.length <= pageSize;
+  $("#pagination-info").textContent = `${start + 1}–${Math.min(start + pageSize, state.transactions.length)} of ${state.transactions.length}`;
+  $("#previous-page").disabled = state.transactionPage === 1;
+  $("#next-page").disabled = state.transactionPage === pageCount;
   renderRecent();
   renderEntryNotes();
 }
@@ -278,11 +289,13 @@ $("#auth-form").addEventListener("submit", async event => {
 });
 
 $$('[data-view]').forEach(button => button.addEventListener("click", () => setView(button.dataset.view)));
-$("#logout-button").addEventListener("click", () => logout());
+$("#logout-button").addEventListener("click", () => confirm("Sign out of Zexpense?") && logout());
 $("#month-filter").addEventListener("change", () => loadReport().catch(error => notify(error.message, true)));
 $$('[data-open-transaction]').forEach(button => button.addEventListener("click", () => openTransaction()));
 $("#add-category-button").addEventListener("click", () => openCategory());
 $("#refresh-imports-button").addEventListener("click", loadImports);
+$("#previous-page").addEventListener("click", () => { state.transactionPage--; renderTransactions(); });
+$("#next-page").addEventListener("click", () => { state.transactionPage++; renderTransactions(); });
 $("#transaction-kind").addEventListener("change", () => refreshCategorySelect());
 $$('[data-close-dialog]').forEach(button => button.addEventListener("click", () => button.closest("dialog").close()));
 
@@ -304,6 +317,7 @@ $("#transaction-form").addEventListener("submit", async event => {
       })
     });
     $("#transaction-dialog").close();
+    if (!id) state.transactionPage = 1;
     await loadTransactions();
     setTimeout(() => loadReport().catch(() => {}), 350);
     notify(id ? "Transaction updated." : "Transaction added.");
