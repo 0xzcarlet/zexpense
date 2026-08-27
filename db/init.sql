@@ -1,0 +1,4 @@
+CREATE DATABASE ledgerdb;
+CREATE DATABASE categorydb;
+CREATE DATABASE importdb;
+CREATE DATABASE reportdb;

@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="A calm, private view of your everyday money.">
+  <title>zexpense</title>
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <main id="auth-view" class="auth-shell">
+    <section class="auth-story" aria-label="About zexpense">
+      <a class="brand brand-light" href="/" aria-label="zexpense home">
+        <span class="brand-mark">z</span>
+        <span>zexpense</span>
+      </a>
+      <div class="story-copy">
+        <p class="eyebrow">Money, without the noise</p>
+        <h1>See where it goes.<br>Decide what comes next.</h1>
+        <p>Manual entries and BCA statements meet in one calm, private dashboard.</p>
+      </div>
+      <div class="story-preview" aria-hidden="true">
+        <div class="preview-head"><span>August overview</span><span>•••</span></div>
+        <strong>Rp 3.250.000</strong>
+        <span class="preview-label">Available balance</span>
+        <div class="preview-bars"><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div>
+      </div>
+    </section>
+
+    <section class="auth-panel">
+      <div class="auth-card">
+        <div class="mobile-brand">
+          <span class="brand-mark">z</span><strong>zexpense</strong>
+        </div>
+        <p class="eyebrow">Welcome</p>
+        <h2 id="auth-title">Sign in to your account</h2>
+        <p id="auth-subtitle" class="muted">Your finances are waiting, right where you left them.</p>
+        <div class="auth-tabs" role="tablist" aria-label="Authentication mode">
+          <button class="auth-tab active" type="button" data-auth-mode="login" role="tab" aria-selected="true">Sign in</button>
+          <button class="auth-tab" type="button" data-auth-mode="register" role="tab" aria-selected="false">Create account</button>
+        </div>
+        <form id="auth-form" class="stack-form">
+          <label>Email address
+            <input id="auth-email" name="email" type="email" autocomplete="email" placeholder="you@example.com" required>
+          </label>
+          <label>Password
+            <input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="8" maxlength="72" placeholder="At least 8 characters" required>
+          </label>
+          <button id="auth-submit" class="button button-primary button-block" type="submit">Sign in</button>
+        </form>
+        <p id="auth-error" class="form-error" role="alert"></p>
+      </div>
+    </section>
+  </main>
+
+  <div id="app-view" class="app-shell" hidden>
+    <aside class="sidebar">
+      <a class="brand brand-light" href="#dashboard" data-view-link="dashboard">
+        <span class="brand-mark">z</span><span>zexpense</span>
+      </a>
+      <nav class="side-nav" aria-label="Main navigation">
+        <button class="nav-item active" type="button" data-view="dashboard"><span>Overview</span><small>01</small></button>
+        <button class="nav-item" type="button" data-view="transactions"><span>Transactions</span><small>02</small></button>
+        <button class="nav-item" type="button" data-view="categories"><span>Categories</span><small>03</small></button>
+        <button class="nav-item" type="button" data-view="imports"><span>BCA imports</span><small>04</small></button>
+      </nav>
+      <div class="sidebar-foot">
+        <span class="status-dot"></span>
+        <span><strong>Local stack</strong><small>Connected securely</small></span>
+      </div>
+    </aside>
+
+    <div class="workspace">
+      <header class="topbar">
+        <div>
+          <p class="eyebrow">Personal finance</p>
+          <h1 id="page-title">Overview</h1>
+        </div>
+        <div class="top-actions">
+          <label class="month-picker"><span>Period</span><input id="month-filter" type="month"></label>
+          <button id="logout-button" class="avatar-button" type="button" aria-label="Sign out"><span id="user-initial">Z</span></button>
+        </div>
+      </header>
+
+      <main class="content">
+        <section id="dashboard-panel" class="view-panel" data-panel="dashboard">
+          <div class="summary-grid">
+            <article class="summary-card balance-card">
+              <div class="card-label"><span>Net balance</span><span class="trend-pill">This month</span></div>
+              <strong id="balance-value">Rp 0</strong>
+              <p>Income after expenses</p>
+              <div class="balance-orbit" aria-hidden="true"></div>
+            </article>
+            <article class="summary-card">
+              <div class="card-label"><span>Income</span><span class="money-icon income-icon">↙</span></div>
+              <strong id="income-value">Rp 0</strong>
+              <p id="income-note">0 entries this month</p>
+            </article>
+            <article class="summary-card">
+              <div class="card-label"><span>Expenses</span><span class="money-icon expense-icon">↗</span></div>
+              <strong id="expense-value">Rp 0</strong>
+              <p id="expense-note">0 entries this month</p>
+            </article>
+          </div>
+
+          <div class="dashboard-grid">
+            <section class="panel recent-panel">
+              <div class="section-head">
+                <div><p class="eyebrow">Latest activity</p><h2>Recent transactions</h2></div>
+                <button class="text-button" type="button" data-view="transactions">View all</button>
+              </div>
+              <div id="recent-transactions" class="transaction-list empty-state">No transactions yet.</div>
+            </section>
+            <aside class="panel action-panel">
+              <p class="eyebrow">Quick actions</p>
+              <h2>Keep it current</h2>
+              <button class="quick-action" type="button" data-open-transaction>
+                <span class="quick-icon">+</span><span><strong>Add transaction</strong><small>Income or expense</small></span><b>→</b>
+              </button>
+              <button class="quick-action" type="button" data-view="imports">
+                <span class="quick-icon">↑</span><span><strong>Import statement</strong><small>BCA e-Statement PDF</small></span><b>→</b>
+              </button>
+            </aside>
+          </div>
+        </section>
+
+        <section id="transactions-panel" class="view-panel" data-panel="transactions" hidden>
+          <div class="page-head">
+            <div><p class="muted">Manual entries and imported BCA activity.</p></div>
+            <button class="button button-primary" type="button" data-open-transaction>+ Add transaction</button>
+          </div>
+          <section class="panel table-panel">
+            <div class="table-scroll">
+              <table>
+                <thead><tr><th>Description</th><th>Date</th><th>Category</th><th>Source</th><th class="amount-column">Amount</th><th><span class="sr-only">Actions</span></th></tr></thead>
+                <tbody id="transactions-body"></tbody>
+              </table>
+            </div>
+            <div id="transactions-empty" class="empty-state">No transactions for this account.</div>
+          </section>
+        </section>
+
+        <section id="categories-panel" class="view-panel" data-panel="categories" hidden>
+          <div class="page-head">
+            <p class="muted">Organize transactions into categories you understand.</p>
+            <button id="add-category-button" class="button button-primary" type="button">+ Add category</button>
+          </div>
+          <div id="category-grid" class="category-grid"></div>
+        </section>
+
+        <section id="imports-panel" class="view-panel" data-panel="imports" hidden>
+          <div class="page-head">
+            <p class="muted">Import BCA e-Statements securely. PDFs are removed after successful parsing.</p>
+            <button id="refresh-imports-button" class="button button-secondary" type="button">Refresh status</button>
+          </div>
+          <div class="import-layout">
+            <section class="panel upload-panel">
+              <p class="eyebrow">New import</p>
+              <h2>Drop in a statement</h2>
+              <form id="import-form">
+                <label class="file-drop" for="statement-file">
+                  <span class="upload-mark">↑</span>
+                  <strong>Choose a BCA PDF</strong>
+                  <small id="file-name">PDF up to 20 MB</small>
+                  <input id="statement-file" name="statement" type="file" accept="application/pdf,.pdf" required>
+                </label>
+                <button class="button button-primary button-block" type="submit">Upload statement</button>
+              </form>
+            </section>
+            <section class="panel import-history">
+              <div class="section-head"><div><p class="eyebrow">Processing</p><h2>Import history</h2></div></div>
+              <div id="import-list" class="import-list empty-state">No statement imports yet.</div>
+            </section>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <dialog id="transaction-dialog">
+    <form id="transaction-form" class="dialog-card">
+      <div class="dialog-head"><div><p class="eyebrow">Entry</p><h2 id="transaction-dialog-title">Add transaction</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="Close">×</button></div>
+      <input id="transaction-id" type="hidden">
+      <div class="form-grid">
+        <label>Type<select id="transaction-kind" required><option value="expense">Expense</option><option value="income">Income</option></select></label>
+        <label>Date<input id="transaction-date" type="date" required></label>
+        <label class="full-field">Amount<input id="transaction-amount" type="number" min="0.01" step="0.01" inputmode="decimal" placeholder="0.00" required></label>
+        <label class="full-field">Description<input id="transaction-description" type="text" maxlength="500" placeholder="What was this for?"></label>
+        <label class="full-field">Category<select id="transaction-category"><option value="">Uncategorized</option></select></label>
+      </div>
+      <div class="dialog-actions"><button class="button button-secondary" type="button" data-close-dialog>Cancel</button><button class="button button-primary" type="submit">Save transaction</button></div>
+    </form>
+  </dialog>
+
+  <dialog id="category-dialog">
+    <form id="category-form" class="dialog-card">
+      <div class="dialog-head"><div><p class="eyebrow">Organization</p><h2 id="category-dialog-title">Add category</h2></div><button class="icon-button" type="button" data-close-dialog aria-label="Close">×</button></div>
+      <input id="category-id" type="hidden">
+      <div class="form-grid">
+        <label class="full-field">Name<input id="category-name" type="text" maxlength="60" placeholder="e.g. Coffee" required></label>
+        <label class="full-field">Type<select id="category-kind" required><option value="expense">Expense</option><option value="income">Income</option></select></label>
+      </div>
+      <div class="dialog-actions"><button class="button button-secondary" type="button" data-close-dialog>Cancel</button><button class="button button-primary" type="submit">Save category</button></div>
+    </form>
+  </dialog>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+  <script src="/app.js" defer></script>
+</body>
+</html>

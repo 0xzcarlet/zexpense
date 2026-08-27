@@ -1,0 +1,14 @@
+FROM golang:1.27-bookworm AS build
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY . .
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /service ./cmd/parser
+
+FROM debian:bookworm-slim
+RUN apt-get update && apt-get install -y --no-install-recommends poppler-utils \
+    && rm -rf /var/lib/apt/lists/* \
+    && useradd --uid 10001 --create-home app
+COPY --from=build /service /service
+USER app
+ENTRYPOINT ["/service"]

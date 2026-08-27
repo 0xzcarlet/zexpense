@@ -1,0 +1,132 @@
+x-service: &service
+  build:
+    context: .
+    dockerfile: Dockerfile
+  restart: unless-stopped
+  depends_on:
+    postgres:
+      condition: service_healthy
+    nats:
+      condition: service_started
+  environment: &common-env
+    JWT_SECRET: ${JWT_SECRET:-dev-only-change-this-secret-32chars}
+    NATS_URL: nats://nats:4222
+
+services:
+  web:
+    build: ./web
+    restart: unless-stopped
+    depends_on:
+      gateway:
+        condition: service_started
+    ports:
+      - "3000:80"
+
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: zexpense
+      POSTGRES_PASSWORD: zexpense
+      POSTGRES_DB: authdb
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./db/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U zexpense -d authdb"]
+      interval: 2s
+      timeout: 3s
+      retries: 20
+
+  nats:
+    image: nats:2.11-alpine
+    restart: unless-stopped
+    command: ["-js", "-sd", "/data", "-m", "8222"]
+    ports:
+      - "4222:4222"
+      - "8222:8222"
+    volumes:
+      - nats-data:/data
+
+  auth:
+    <<: *service
+    build:
+      context: .
+      args: {SERVICE: auth}
+    environment:
+      <<: *common-env
+      DATABASE_URL: postgres://zexpense:zexpense@postgres:5432/authdb?sslmode=disable
+
+  ledger:
+    <<: *service
+    build:
+      context: .
+      args: {SERVICE: ledger}
+    environment:
+      <<: *common-env
+      DATABASE_URL: postgres://zexpense:zexpense@postgres:5432/ledgerdb?sslmode=disable
+
+  category:
+    <<: *service
+    build:
+      context: .
+      args: {SERVICE: category}
+    environment:
+      <<: *common-env
+      DATABASE_URL: postgres://zexpense:zexpense@postgres:5432/categorydb?sslmode=disable
+
+  importer:
+    <<: *service
+    build:
+      context: .
+      args: {SERVICE: importer}
+    environment:
+      <<: *common-env
+      DATABASE_URL: postgres://zexpense:zexpense@postgres:5432/importdb?sslmode=disable
+      IMPORT_DIR: /data/imports
+    volumes:
+      - import-data:/data/imports
+
+  parser:
+    build:
+      context: .
+      dockerfile: Dockerfile.parser
+    restart: unless-stopped
+    depends_on:
+      nats:
+        condition: service_started
+    environment:
+      NATS_URL: nats://nats:4222
+    volumes:
+      - import-data:/data/imports
+
+  report:
+    <<: *service
+    build:
+      context: .
+      args: {SERVICE: report}
+    environment:
+      <<: *common-env
+      DATABASE_URL: postgres://zexpense:zexpense@postgres:5432/reportdb?sslmode=disable
+
+  gateway:
+    <<: *service
+    build:
+      context: .
+      args: {SERVICE: gateway}
+    ports:
+      - "8080:8080"
+    environment:
+      <<: *common-env
+      AUTH_URL: http://auth:8081
+      LEDGER_URL: http://ledger:8082
+      CATEGORY_URL: http://category:8083
+      IMPORT_URL: http://importer:8084
+      REPORT_URL: http://report:8085
+
+volumes:
+  postgres-data:
+  nats-data:
+  import-data:

@@ -1,0 +1,9 @@
+.cache
+.git
+.env
+data
+db
+docs
+pdf
+README.md
+web
